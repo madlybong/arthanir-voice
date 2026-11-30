@@ -1,7 +1,7 @@
 # Arthanir Voice — Voice-First GST & Weighbridge Gate Studio
 
 > **Theme:** Livelihoods & Small Business (`Scaler × Wispr Flow — Build for Bharat`)  
-> **Zero Secret Keys:** Starts with a single command (`docker compose up` on port `3000` or `bun install && bun run dev` on port `5173`) — **no `.env` file, API keys, or backend servers required**.
+> **Zero Secret Keys:** Starts with a single command (`docker compose up` on port `3388` or `bun install && bun run dev` on port `5173`) — **no `.env` file, API keys, or backend servers required**.
 
 ## The Problem
 Across Indian manufacturing units, construction sites, and wholesale godowns, storekeepers and weighbridge operators must record incoming **Goods Receipt Notes (GRNs)** and **GST Dispatch Invoices** with 15-character GSTINs, HSN codes, vehicle RTO numbers, and Indian-unit quantities (`lakh`, `crore`, `tonne`, `bags`) while standing at noisy, dusty gates with occupied hands. Because rigid English-only ERP forms are impossible to type at physical handover, staff scribble *kaccha* paper slips and re-type them at night — causing truck detention delays, e-Way Bill errors, inventory drift, and MSME 45-day payment compliance issues.
@@ -30,13 +30,13 @@ Across Indian manufacturing units, construction sites, and wholesale godowns, st
 
 ### Option A — Single-Command Docker Compose (Recommended for Evaluation)
 
-No `.env` file or API keys are needed (see [`.env.example`](.env.example), which only documents an optional `PORT` override defaulting to `3000`):
+No `.env` file or API keys are needed (see [`.env.example`](.env.example); the container serves directly on literal port `3388`):
 
 ```bash
 docker compose up --build
 ```
 
-Open **`http://localhost:3000`** once the container starts. The multi-stage build compiles `dist/` with Bun and serves the static SPA via Nginx (including a pure-TypeScript SHA-256 fallback in `src/engine/audio.ts` when `crypto.subtle` is unavailable on non-localhost HTTP origins). Every push to `main` is verified on Ubuntu via [`.github/workflows/docker-smoke.yml`](.github/workflows/docker-smoke.yml) with zero `.env` files.
+Open **`http://localhost:3388`** once the container starts. The multi-stage build compiles `dist/` with Bun and serves the static SPA via Nginx (including a pure-TypeScript SHA-256 fallback in `src/engine/audio.ts` when `crypto.subtle` is unavailable on non-localhost HTTP origins). Every push to `main` is verified on Ubuntu via [`.github/workflows/docker-smoke.yml`](.github/workflows/docker-smoke.yml) with zero `.env` files.
 
 ### Option B — Local Bun Development
 

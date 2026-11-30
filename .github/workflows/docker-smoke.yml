@@ -22,17 +22,17 @@ jobs:
       - name: Boot app with single-command docker compose up
         run: docker compose up -d --build
 
-      - name: Wait for /healthz and verify SPA serves on port 3000
+      - name: Wait for /healthz and verify SPA serves on port 3388
         run: |
           for i in $(seq 1 30); do
-            if curl -fsS http://localhost:3000/healthz | grep -q "ok"; then
+            if curl -fsS http://localhost:3388/healthz | grep -q "ok"; then
               echo "Health check passed on attempt $i"
               break
             fi
             sleep 2
           done
-          curl -fsS http://localhost:3000/healthz | grep -q "ok"
-          HTTP_CODE=$(curl -s -o /tmp/home.html -w "%{http_code}" http://localhost:3000/)
+          curl -fsS http://localhost:3388/healthz | grep -q "ok"
+          HTTP_CODE=$(curl -s -o /tmp/home.html -w "%{http_code}" http://localhost:3388/)
           echo "GET / -> HTTP $HTTP_CODE"
           test "$HTTP_CODE" = "200"
           grep -q 'id="app"' /tmp/home.html

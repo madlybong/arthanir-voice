@@ -9,11 +9,11 @@ COPY index.html tsconfig.json vite.config.ts ./
 COPY src ./src
 RUN bun --bun vite build
 
-# Stage 2: Serve static SPA on port 3000 via lightweight Nginx
+# Stage 2: Serve static SPA on port 3388 via lightweight Nginx
 FROM nginx:1.27-alpine AS runtime
 RUN rm -f /etc/nginx/conf.d/default.conf
 COPY nginx.conf /etc/nginx/conf.d/default.conf
 COPY --from=builder /app/dist /usr/share/nginx/html
 
-EXPOSE 3000
+EXPOSE 3388
 CMD ["nginx", "-g", "daemon off;"]
