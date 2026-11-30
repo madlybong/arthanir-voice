@@ -1,6 +1,7 @@
 # Arthanir Voice — Voice-First GST & Weighbridge Gate Studio
 
 > **Theme:** Livelihoods & Small Business (`Scaler × Wispr Flow — Build for Bharat`)  
+> **Live Demo:** https://arthanir.anuvab.in  
 > **Zero Secret Keys:** Starts with a single command (`docker compose up` on port `3388` or `bun install && bun run dev` on port `5173`) — **no `.env` file, API keys, or backend servers required**.
 
 ## The Problem
