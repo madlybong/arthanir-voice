@@ -1,0 +1,50 @@
+name: Docker Compose Smoke Check
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+jobs:
+  docker-compose-smoke:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Verify zero .env or secret files required
+        run: |
+          test ! -f .env
+          test -f .env.example
+          test -f Dockerfile
+          test -f docker-compose.yml
+
+      - name: Boot app with single-command docker compose up
+        run: docker compose up -d --build
+
+      - name: Wait for /healthz and verify SPA serves on port 3000
+        run: |
+          for i in $(seq 1 30); do
+            if curl -fsS http://localhost:3000/healthz | grep -q "ok"; then
+              echo "Health check passed on attempt $i"
+              break
+            fi
+            sleep 2
+          done
+          curl -fsS http://localhost:3000/healthz | grep -q "ok"
+          HTTP_CODE=$(curl -s -o /tmp/home.html -w "%{http_code}" http://localhost:3000/)
+          echo "GET / -> HTTP $HTTP_CODE"
+          test "$HTTP_CODE" = "200"
+          grep -q 'id="app"' /tmp/home.html
+          grep -q 'Arthanir Voice' /tmp/home.html
+          ! grep -qi 'Welcome to nginx' /tmp/home.html
+
+      - name: Inspect running container status and logs
+        if: always()
+        run: |
+          docker compose ps
+          docker compose logs --tail=50
+
+      - name: Tear down Docker Compose stack
+        if: always()
+        run: docker compose down -v

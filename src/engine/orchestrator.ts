@@ -13,6 +13,8 @@ import {
   parseBilingualIndianNumber,
   phoneticIndicKey,
   replaceIndicDigits,
+  replaceSpokenSingleDigits,
+  VALID_GST_STATE_CODES,
   validateGstinWithChecksum,
 } from './normalizer'
 
@@ -21,6 +23,7 @@ export type DocMode = 'INVOICE' | 'GRN'
 
 export type PendingSlotKind =
   | 'PARTY_DISAMBIGUATION'
+  | 'GSTIN'
   | 'GSTIN_REPAIR'
   | 'WEIGHT_REPAIR'
   | 'VEHICLE_REPAIR'
@@ -303,21 +306,129 @@ function extractExplicitGstinCandidate(utterance: string): string | null {
   return directToken?.[1]?.toUpperCase() ?? null
 }
 
+const CITY_STATE_LOOKUP: Array<{ pattern: RegExp; city: string; stateCode: string }> = [
+  { pattern: /\b(delhi|new delhi|दिल्ली)\b/i, city: 'Delhi', stateCode: '07' },
+  { pattern: /\b(mumbai|pune|nagpur|nashik|thane|maharashtra)\b/i, city: 'Mumbai', stateCode: '27' },
+  { pattern: /\b(bengaluru|bangalore|mysuru|mysore|karnataka)\b/i, city: 'Bengaluru', stateCode: '29' },
+  { pattern: /\b(chennai|coimbatore|madurai|tamil nadu|tamilnadu)\b/i, city: 'Chennai', stateCode: '33' },
+  { pattern: /\b(hyderabad|warangal|telangana)\b/i, city: 'Hyderabad', stateCode: '36' },
+  { pattern: /\b(ahmedabad|surat|vadodara|rajkot|gujarat)\b/i, city: 'Ahmedabad', stateCode: '24' },
+  { pattern: /\b(jaipur|udaipur|jodhpur|kota|rajasthan)\b/i, city: 'Jaipur', stateCode: '08' },
+  { pattern: /\b(noida|lucknow|kanpur|agra|varanasi|uttar pradesh)\b/i, city: 'Lucknow', stateCode: '09' },
+  { pattern: /\b(patna|gaya|bihar)\b/i, city: 'Patna', stateCode: '10' },
+  { pattern: /\b(kolkata|calcutta|howrah|dankuni|durgapur|siliguri|asansol|west bengal)\b/i, city: 'Kolkata', stateCode: '19' },
+  { pattern: /\b(jamshedpur|ranchi|dhanbad|bokaro|jharkhand)\b/i, city: 'Jamshedpur', stateCode: '20' },
+  { pattern: /\b(bhubaneswar|cuttack|rourkela|odisha|orissa)\b/i, city: 'Bhubaneswar', stateCode: '21' },
+  { pattern: /\b(indore|bhopal|jabalpur|madhya pradesh)\b/i, city: 'Indore', stateCode: '23' },
+  { pattern: /\b(raipur|bhilai|chhattisgarh)\b/i, city: 'Raipur', stateCode: '22' },
+  { pattern: /\b(gurgaon|gurugram|faridabad|panipat|haryana)\b/i, city: 'Gurugram', stateCode: '06' },
+  { pattern: /\b(ludhiana|amritsar|jalandhar|punjab)\b/i, city: 'Ludhiana', stateCode: '03' },
+  { pattern: /\b(kochi|ernakulam|trivandrum|thiruvananthapuram|kerala)\b/i, city: 'Kochi', stateCode: '32' },
+  { pattern: /\b(guwahati|assam)\b/i, city: 'Guwahati', stateCode: '18' },
+  { pattern: /\b(goa|panaji)\b/i, city: 'Panaji', stateCode: '30' },
+  { pattern: /\b(chandigarh)\b/i, city: 'Chandigarh', stateCode: '04' },
+  { pattern: /\b(vijayawada|visakhapatnam|vizag|andhra pradesh)\b/i, city: 'Visakhapatnam', stateCode: '37' },
+]
+
+function inferLocationFromText(text: string): { city: string; stateCode: string; stateName: string } | null {
+  for (const entry of CITY_STATE_LOOKUP) {
+    if (entry.pattern.test(text)) {
+      return {
+        city: entry.city,
+        stateCode: entry.stateCode,
+        stateName: VALID_GST_STATE_CODES[entry.stateCode] ?? `State ${entry.stateCode}`,
+      }
+    }
+  }
+  return null
+}
+
+const NON_PARTY_WORDS = new Set([
+  'a', 'an', 'the', 'my', 'our', 'this', 'that', 'new', 'gst', 'invoice', 'bill', 'grn',
+  'dispatch', 'weighbridge', 'hello', 'hi', 'hey', 'please', 'create', 'make', 'record',
+  'send', 'cement', 'opc', 'tmt', 'bar', 'sand', 'river', 'wire', 'binding', 'ms',
+  'bag', 'bags', 'bori', 'bora', 'katta', 'tonne', 'tonnes', 'ton', 'tons', 'mt', 'kg', 'kgs',
+  'rate', 'price', 'rupees', 'rupaye', 'truck', 'gaadi', 'gadi', 'vehicle', 'unregistered', 'b2c',
+])
+
+function sanitizeAdHocPartyName(rawCandidate: string, matchedCity?: string): string | null {
+  let cleaned = rawCandidate
+    .replace(/\b(?:gstin|gst|invoice|bill|grn)\b/gi, ' ')
+    .replace(/\s+/g, ' ')
+    .trim()
+
+  if (matchedCity) {
+    cleaned = cleaned.replace(new RegExp(`\\b${matchedCity}\\b`, 'ig'), '').trim()
+  }
+  cleaned = cleaned.replace(/^[,.\-:\s]+|[,.\-:\s]+$/g, '').trim()
+  if (cleaned.length < 3) return null
+
+  const words = cleaned.split(/\s+/).filter(Boolean)
+  if (words.length === 0 || words.length > 5) return null
+  const meaningful = words.filter((w) => !NON_PARTY_WORDS.has(w.toLowerCase()))
+  if (meaningful.length === 0) return null
+  // Reject if every meaningful word is purely numeric
+  if (meaningful.every((w) => /^\d+$/.test(w))) return null
+
+  return words
+    .map((w) => (/^[a-z]/.test(w) ? w[0]!.toUpperCase() + w.slice(1) : w))
+    .join(' ')
+}
+
+function extractAdHocParty(
+  utterance: string,
+  pendingSlot: PendingSlotKind,
+): { name: string; city: string; stateCode: string; stateName: string } | null {
+  const loc = inferLocationFromText(utterance)
+  let rawCandidate: string | null = null
+
+  const prepMatch =
+    /\b(?:for|to|from|party|supplier|customer)\s+([a-zA-Z\u0900-\u09ff][a-zA-Z\u0900-\u09ff\s.&'-]{2,45}?)(?=\s*(?:,|\d|\bat\b|\brate\b|\bwith\b|\bgstin|\btruck|\bgaadi|\bgadi|\bvehicle|\bgross|\btare|\bopc|\btmt|\bcement|\briver|\bbinding|\bbags|\bbori|\btonne|\bkg|$))/i.exec(
+      utterance,
+    )
+  if (prepMatch?.[1]) {
+    rawCandidate = prepMatch[1]
+  } else {
+    const postMatch =
+      /(?:^|,)\s*([a-zA-Z\u0900-\u09ff][a-zA-Z\u0900-\u09ff\s.&'-]{2,45}?)\s+(?:ko|se|theke|থেকে|को|से)(?=\s|,|$)/i.exec(
+        utterance,
+      )
+    if (postMatch?.[1]) {
+      rawCandidate = postMatch[1]
+    } else if (pendingSlot === 'PARTY') {
+      rawCandidate = utterance
+    }
+  }
+
+  if (!rawCandidate) return null
+  const name = sanitizeAdHocPartyName(rawCandidate, loc?.city)
+  if (!name) return null
+
+  return {
+    name,
+    city: loc?.city ?? 'Outstation',
+    stateCode: loc?.stateCode ?? SELLER_COMPANY.stateCode,
+    stateName: loc?.stateName ?? SELLER_COMPANY.stateName,
+  }
+}
+
 function extractVehicleCandidate(utterance: string): string | null {
-  const expanded = expandSpokenDigitRepetitions(replaceIndicDigits(utterance))
-  // Match RTO patterns like WB 23 D 4412, JH 05 AN 9081, OD 02 AB 5501
-  const rtoRegex = /\b([A-Z]{2})[\s-]*(\d{1,2})[\s-]*([A-Z]{1,3})[\s-]*(\d{4})\b/gi
+  const expanded = replaceSpokenSingleDigits(expandSpokenDigitRepetitions(replaceIndicDigits(utterance)))
+  // Match RTO patterns like WB 23 D 4412, JH 05 AN 9081, KL 07 CD 8899, or spoken "WB 22 D 000 1"
+  const rtoRegex = /\b([A-Z]{2})[\s-]*(\d{1,2})[\s-]*([A-Z]{1,3})[\s-]*(\d[\s-]?\d[\s-]?\d[\s-]?\d)\b/gi
   let match: RegExpExecArray | null
   while ((match = rtoRegex.exec(expanded)) !== null) {
     const st = match[1]!.toUpperCase()
-    // Avoid matching random words unless valid 2-letter RTO state prefix
     if (
       [
-        'WB', 'JH', 'OD', 'OR', 'MH', 'DL', 'UP', 'BR', 'AS', 'KA',
-        'TN', 'AP', 'TG', 'TS', 'GJ', 'RJ', 'MP', 'CG', 'HR', 'PB',
+        'AN', 'AP', 'AR', 'AS', 'BR', 'CG', 'CH', 'DD', 'DL', 'DN',
+        'GA', 'GJ', 'HP', 'HR', 'JH', 'JK', 'KA', 'KL', 'LA', 'LD',
+        'MH', 'ML', 'MN', 'MP', 'MZ', 'NL', 'OD', 'OR', 'PB', 'PY',
+        'RJ', 'SK', 'TG', 'TN', 'TR', 'TS', 'UK', 'UP', 'WB',
       ].includes(st)
     ) {
-      return `${st}${match[2]}${match[3]!.toUpperCase()}${match[4]}`
+      const tailDigits = match[4]!.replace(/[\s-]/g, '')
+      return `${st}${match[2]}${match[3]!.toUpperCase()}${tailDigits}`
     }
   }
   return null
@@ -376,6 +487,14 @@ function evaluateNextPendingSlot(draft: TransactionDraft): {
         draft.mode === 'GRN'
           ? 'Which supplier delivered this load?'
           : 'Which customer party is this GST invoice for?',
+      isError: false,
+    }
+  }
+
+  if (!draft.gstin) {
+    return {
+      slot: 'GSTIN',
+      prompt: `Got ${draft.partyName} (${draft.partyStateName}). Please speak their 15-character GSTIN, or say unregistered for a B2C bill.`,
       isError: false,
     }
   }
@@ -487,8 +606,10 @@ export function processVoiceTurn(
   // 3. Approval command when in REVIEW_CONFIRM
   if (
     currentState === 'REVIEW_CONFIRM' &&
-    /\b(approve|confirm|post|submit|save|thik ache|haan|yes)\b|ঠিক আছে|হ্যাঁ|পোস্ট/i.test(trimmed) &&
-    !/\b(change|update|modify|edit|rate|quantity|bags|tonne|truck)\b/i.test(lower)
+    /\b(approve|confirm|post|submit|save|thik ache|theek hai|thik hai|haan|yes)\b|ঠিক আছে|হ্যাঁ|পোস্ট|ठीक है|हाँ|हां|कन्फर्म/i.test(
+      trimmed,
+    ) &&
+    !/\b(change|update|modify|edit|rate|quantity|bags|bori|tonne|truck|gaadi)\b/i.test(lower)
   ) {
     tokens.push({ label: 'Action', value: 'COMMIT_STATUTORY_RECORD', status: 'ok' })
     return {
@@ -584,11 +705,61 @@ export function processVoiceTurn(
     }
   }
 
+  // 5b. Handle GSTIN or Unregistered B2C selection for ad-hoc parties
+  if (draft.pendingSlot === 'GSTIN') {
+    if (/\b(unregistered|b2c|no gstin|no gst|skip|cash|retail)\b|अनरजिस्टर्ड|বিটুসি/i.test(trimmed)) {
+      draft.gstin = 'UNREGISTERED-B2C'
+      draft.gstinValid = true
+      draft.gstinError = null
+      markSlotFilled(draft, 'gstin')
+      tokens.push({ label: 'GSTIN', value: 'Unregistered (B2C)', status: 'ok' })
+      const nextCheck = evaluateNextPendingSlot(draft)
+      draft.pendingSlot = nextCheck.slot
+      return {
+        nextState: nextCheck.slot === null ? 'REVIEW_CONFIRM' : 'SLOT_PROMPTING',
+        draft,
+        spokenResponse: nextCheck.slot === null ? buildReviewReadback(draft) : nextCheck.prompt,
+        earcon: nextCheck.isError ? 'warning' : 'prompt',
+        tokens,
+        shouldCommit: false,
+        wasReset: false,
+      }
+    }
+    const compactRaw = expandSpokenDigitRepetitions(replaceIndicDigits(trimmed))
+      .replace(/[^a-zA-Z0-9]/g, '')
+      .toUpperCase()
+    if (compactRaw.length >= 13) {
+      const check = validateGstinWithChecksum(compactRaw.slice(0, 15))
+      draft.gstin = check.normalized
+      draft.gstinValid = check.valid
+      draft.gstinError = check.reason ?? null
+      if (check.valid) {
+        if (check.stateCode) draft.partyStateCode = check.stateCode
+        if (check.stateName) draft.partyStateName = check.stateName
+        markSlotFilled(draft, 'gstin')
+        tokens.push({ label: 'GSTIN Mod-36', value: `${check.normalized} ✓`, status: 'ok' })
+      } else {
+        tokens.push({ label: 'GSTIN Mod-36', value: `Invalid Check Digit (${check.normalized})`, status: 'error' })
+      }
+      const nextCheck = evaluateNextPendingSlot(draft)
+      draft.pendingSlot = nextCheck.slot
+      return {
+        nextState: nextCheck.slot === null ? 'REVIEW_CONFIRM' : 'SLOT_PROMPTING',
+        draft,
+        spokenResponse: nextCheck.slot === null ? buildReviewReadback(draft) : nextCheck.prompt,
+        earcon: nextCheck.isError ? 'warning' : 'prompt',
+        tokens,
+        shouldCommit: false,
+        wasReset: false,
+      }
+    }
+  }
+
   // 6. Auto-detect Document Mode switch if starting fresh or explicitly named
-  if (/\b(grn|weighbridge|gross|tare|esheche|received)\b|এসেছে|জিআরএন/i.test(trimmed)) {
+  if (/\b(grn|weighbridge|gross|tare|esheche|received|aaya)\b|এসেছে|জিআরএন|आया/i.test(trimmed)) {
     draft.mode = 'GRN'
     tokens.push({ label: 'Doc Mode', value: 'Weighbridge GRN', status: 'ok' })
-  } else if (/\b(invoice|gst bill|dispatch bill)\b|ইনভয়েস|বিল/i.test(trimmed)) {
+  } else if (/\b(invoice|gst bill|dispatch bill)\b|ইনভয়েস|বিল|बिल|इनवॉइस/i.test(trimmed)) {
     draft.mode = 'INVOICE'
     tokens.push({ label: 'Doc Mode', value: 'GST Dispatch Invoice', status: 'ok' })
   }
@@ -610,7 +781,7 @@ export function processVoiceTurn(
     }
   }
 
-  // 8. Phonetic Party Matching (+ Ambiguity Check)
+  // 8. Phonetic Party Matching (+ Ambiguity Check + Ad-Hoc Fallback)
   const partyMatch = detectPartyInUtterance(trimmed)
   if (partyMatch.exact) {
     applyPartyToDraft(draft, partyMatch.exact, Boolean(explicitGstin))
@@ -626,6 +797,24 @@ export function processVoiceTurn(
       value: `${partyMatch.ambiguous[0]!.city} vs ${partyMatch.ambiguous[1]!.city}`,
       status: 'warn',
     })
+  } else if (!draft.partyName) {
+    const adHoc = extractAdHocParty(trimmed, draft.pendingSlot)
+    if (adHoc) {
+      draft.partyId = 'AD-HOC'
+      draft.partyName = adHoc.name
+      draft.partyNameBn = ''
+      draft.partyCity = adHoc.city
+      if (!explicitGstin) {
+        draft.partyStateCode = adHoc.stateCode
+        draft.partyStateName = adHoc.stateName
+      }
+      markSlotFilled(draft, 'party')
+      tokens.push({
+        label: 'Ad-Hoc Party',
+        value: `${adHoc.name} (${draft.partyStateCode}-${adHoc.city})`,
+        status: 'ok',
+      })
+    }
   }
 
   // 9. Phonetic Item Matching
@@ -642,11 +831,11 @@ export function processVoiceTurn(
   // 10. Extract Gross / Tare / Net Weights & Quantity
   const grossVal = extractLabeledNumber(
     trimmed,
-    /(?:gross|গ্রস)\s*(?:weight)?\s*([a-zA-Z0-9\u0980-\u09ff.\s-]+?)(?=\s*(?:tonne|ton|mt|kg|টন|কেজি|,|tare|টেয়ার|$))/i,
+    /(?:gross|গ্রস|ग्रॉस)\s*(?:weight)?\s*([a-zA-Z0-9\u0900-\u09ff.\s-]+?)(?=\s*(?:tonne|ton|mt|kg|টন|टन|কেজি|किलो|,|tare|টেয়ার|टेयर|$))/i,
   )
   const tareVal = extractLabeledNumber(
     trimmed,
-    /(?:tare|টেয়ার)\s*(?:weight)?\s*([a-zA-Z0-9\u0980-\u09ff.\s-]+?)(?=\s*(?:tonne|ton|mt|kg|টন|কেজি|,|rate|দর|truck|$))/i,
+    /(?:tare|টেয়ার|टेयर)\s*(?:weight)?\s*([a-zA-Z0-9\u0900-\u09ff.\s-]+?)(?=\s*(?:tonne|ton|mt|kg|টন|टन|কেজি|किलो|,|rate|দর|रेट|दर|truck|gaadi|gadi|$))/i,
   )
 
   if (grossVal !== null) {
@@ -680,17 +869,19 @@ export function processVoiceTurn(
     }
   }
 
-  // Quantity before unit ("50 bags", "চব্বিশ দশমিক পাঁচ টন", "200 kg", "Change quantity to 60 bags")
+  // Quantity before unit ("50 bags", "50 bori", "৫০ ব্যাগ", "চব্বিশ দশমিক পাঁচ টন", "200 kg", "Change quantity to 60 bags")
   const qtyUnitMatch =
-    /(?:quantity\s*(?:to)?\s*)?([a-zA-Z0-9\u0980-\u09ff.\s-]+?)\s*(bags?|বস্তা|tonnes?|tons?|mt|টন|kgs?|kilograms?|কেজি)\b/i.exec(
+    /(?:quantity\s*(?:to)?\s*)?([a-zA-Z0-9\u0900-\u09ff.\s-]+?)\s*(bags?|বস্তা|ব্যাগ|bori|boris?|bora|katta|बोरी|बैग|tonnes?|tons?|mt|টন|टन|kgs?|kilograms?|kilo|কেজি|किलो)(?=\s|,|$)/i.exec(
       replaceIndicDigits(trimmed)
-        .replace(/gross\s+[0-9.]+\s*(?:tonne|ton|mt)/gi, '')
-        .replace(/tare\s+[0-9.]+\s*(?:tonne|ton|mt)/gi, ''),
+        .replace(/(?:gross|গ্রস|ग्रॉस)\s+[0-9.]+\s*(?:tonne|ton|mt|টন|टन)/gi, '')
+        .replace(/(?:tare|টেয়ার|टेयर)\s+[0-9.]+\s*(?:tonne|ton|mt|টন|टन)/gi, ''),
     )
 
   if (qtyUnitMatch?.[1]) {
     // Take trailing numeric phrase tokens right before the unit
-    const tailWords = qtyUnitMatch[1].trim().split(/[,]|(?:\bfor\b|\bfrom\b|\btheke\b|থেকে)/i).pop() ?? qtyUnitMatch[1]
+    const tailWords =
+      qtyUnitMatch[1].trim().split(/[,]|(?:\bfor\b|\bto\b|\bfrom\b|\bko\b|\bse\b|\btheke\b|থেকে|को|से)/i).pop() ??
+      qtyUnitMatch[1]
     const parsedQty = parseBilingualIndianNumber(tailWords.trim())
     if (parsedQty !== null && parsedQty > 0) {
       if (draft.mode === 'GRN') {
@@ -723,9 +914,9 @@ export function processVoiceTurn(
     }
   }
 
-  // 11. Extract Unit Rate ("at 390 rupees", "rate 52 thousand", "দর বাহান্ন হাজার টাকা")
+  // 11. Extract Unit Rate ("at 390 rupees", "rate 52 thousand", "দর বাহান্ন হাজার টাকা", "rate 390 rupaye gaadi ...")
   const rateMatch =
-    /(?:\bat\b|\brate\b|@|দর|রেট)\s*([a-zA-Z0-9\u0980-\u09ff,\s]+?)(?=\s*(?:rupees|rupee|rs|taka|টাকা|per|truck|গাড়ি|ট্রাক|gstin|,|$))/i.exec(
+    /(?:\bat\b|\brate\b|@|দর|রেট|भाव|रेट|दर)\s*([a-zA-Z0-9\u0900-\u09ff.,\s]+?)(?=\s*(?:rupees|rupee|rupaye|rupaiya|rs|taka|টাকা|रुपये|रुपया|per|truck|gaadi|gadi|vehicle|lorry|challan|গাড়ি|ট্রাক|गाड़ी|gstin|\b[A-Z]{2}\s*\d|,|$))/i.exec(
       replaceIndicDigits(trimmed),
     )
   if (rateMatch?.[1]) {

@@ -18,6 +18,13 @@ export const VALID_GST_STATE_CODES: Record<string, string> = {
   '08': 'Rajasthan',
   '09': 'Uttar Pradesh',
   '10': 'Bihar',
+  '11': 'Sikkim',
+  '12': 'Arunachal Pradesh',
+  '13': 'Nagaland',
+  '14': 'Manipur',
+  '15': 'Mizoram',
+  '16': 'Tripura',
+  '17': 'Meghalaya',
   '18': 'Assam',
   '19': 'West Bengal',
   '20': 'Jharkhand',
@@ -25,12 +32,21 @@ export const VALID_GST_STATE_CODES: Record<string, string> = {
   '22': 'Chhattisgarh',
   '23': 'Madhya Pradesh',
   '24': 'Gujarat',
+  '25': 'Daman & Diu',
+  '26': 'Dadra & Nagar Haveli and Daman & Diu',
   '27': 'Maharashtra',
   '29': 'Karnataka',
+  '30': 'Goa',
+  '31': 'Lakshadweep',
   '32': 'Kerala',
   '33': 'Tamil Nadu',
+  '34': 'Puducherry',
+  '35': 'Andaman & Nicobar Islands',
   '36': 'Telangana',
   '37': 'Andhra Pradesh',
+  '38': 'Ladakh',
+  '97': 'Other Territory',
+  '99': 'Centre Jurisdiction',
 }
 
 /**
@@ -176,6 +192,12 @@ const NUMBER_WORDS: Record<string, number> = {
   'ত্রিশ': 30, 'তিরিশ': 30, 'চল্লিশ': 40, 'পঁয়তাল্লিশ': 45, 'পঞ্চাশ': 50,
   'বাহান্ন': 52, 'পঞ্চান্ন': 55, 'ষাট': 60, 'সত্তর': 70, 'আশি': 80, 'নব্বই': 90,
   'একশো': 100, 'দুইশো': 200, 'তিনশো': 300, 'চারশো': 400, 'পাঁচশো': 500,
+  // Hindi Devanagari
+  'शून्य': 0, 'एक': 1, 'दो': 2, 'तीन': 3, 'चार': 4, 'पांच': 5, 'पाँच': 5, 'छह': 6, 'छः': 6,
+  'सात': 7, 'आठ': 8, 'नौ': 9, 'दस': 10, 'ग्यारह': 11, 'बारह': 12,
+  'पंद्रह': 15, 'बीस': 20, 'चौबीस': 24, 'पच्चीस': 25, 'तीस': 30,
+  'चालीस': 40, 'पैंतालीस': 45, 'पचास': 50, 'बावन': 52, 'पचपन': 55,
+  'साठ': 60, 'सत्तर': 70, 'अस्सी': 80, 'नब्बे': 90, 'सौ': 100,
   // Benglish & Hinglish Romanized
   shunno: 0, ek: 1, dui: 2, do: 2, tin: 3, teen: 3, char: 4, chaar: 4,
   pach: 5, paanch: 5, chhoy: 6, chhah: 6, sat: 7, saat: 7, aat: 8, aath: 8,
@@ -187,26 +209,27 @@ const NUMBER_WORDS: Record<string, number> = {
 }
 
 const MULTIPLIERS: Record<string, number> = {
-  hundred: 100, 'শো': 100, 'শত': 100, sau: 100,
-  thousand: 1_000, 'হাজার': 1_000, hajar: 1_000, hazar: 1_000, hazaar: 1_000,
-  lakh: 100_000, lac: 100_000, lakhs: 100_000, 'লক্ষ': 100_000, 'লাখ': 100_000, lokkho: 100_000,
-  crore: 10_000_000, crores: 10_000_000, 'কোটি': 10_000_000, koti: 10_000_000, karod: 10_000_000,
+  hundred: 100, 'শো': 100, 'শত': 100, 'सौ': 100, sau: 100,
+  thousand: 1_000, 'হাজার': 1_000, 'हज़ार': 1_000, 'हजार': 1_000, hajar: 1_000, hazar: 1_000, hazaar: 1_000,
+  lakh: 100_000, lac: 100_000, lakhs: 100_000, 'লক্ষ': 100_000, 'লাখ': 100_000, 'लाख': 100_000, lokkho: 100_000,
+  crore: 10_000_000, crores: 10_000_000, 'কোটি': 10_000_000, 'करोड़': 10_000_000, 'करोड': 10_000_000, koti: 10_000_000, karod: 10_000_000,
 }
 
-const DECIMAL_MARKERS = new Set(['point', 'dot', 'দশমিক', 'doshomik', 'dashomik', 'dashamlav'])
+const DECIMAL_MARKERS = new Set(['point', 'dot', 'দশমিক', 'दशमलव', 'doshomik', 'dashomik', 'dashamlav'])
+const NUMBER_CONNECTORS = new Set(['and', 'aur', 'ar', 'এবং', 'और'])
 
 export function expandSpokenDigitRepetitions(input: string): string {
   const words = replaceIndicDigits(input).split(/\s+/)
   const out: string[] = []
   for (let i = 0; i < words.length; i++) {
-    const lower = words[i]!.toLowerCase().replace(/[^a-z0-9\u0980-\u09ff]/g, '')
-    if ((lower === 'double' || lower === 'ডাবল') && i + 1 < words.length) {
-      const nextRaw = words[i + 1]!.toLowerCase().replace(/[^a-z0-9\u0980-\u09ff]/g, '')
+    const lower = words[i]!.toLowerCase().replace(/[^a-z0-9\u0900-\u09ff]/g, '')
+    if ((lower === 'double' || lower === 'ডাবল' || lower === 'डबल') && i + 1 < words.length) {
+      const nextRaw = words[i + 1]!.toLowerCase().replace(/[^a-z0-9\u0900-\u09ff]/g, '')
       const digit = NUMBER_WORDS[nextRaw] !== undefined ? String(NUMBER_WORDS[nextRaw]) : nextRaw.toUpperCase()
       out.push(digit + digit)
       i++
-    } else if ((lower === 'triple' || lower === 'ট্রিপল') && i + 1 < words.length) {
-      const nextRaw = words[i + 1]!.toLowerCase().replace(/[^a-z0-9\u0980-\u09ff]/g, '')
+    } else if ((lower === 'triple' || lower === 'ট্রিপল' || lower === 'ट्रिपल') && i + 1 < words.length) {
+      const nextRaw = words[i + 1]!.toLowerCase().replace(/[^a-z0-9\u0900-\u09ff]/g, '')
       const digit = NUMBER_WORDS[nextRaw] !== undefined ? String(NUMBER_WORDS[nextRaw]) : nextRaw.toUpperCase()
       out.push(digit + digit + digit)
       i++
@@ -224,7 +247,9 @@ export function parseBilingualIndianNumber(phrase: string): number | null {
   const expanded = expandSpokenDigitRepetitions(phrase.trim())
   if (!expanded) return null
 
-  const direct = expanded.replace(/[₹,\s]/g, '').replace(/(?:টাকা|rupees|rupee|rs|inr|taka|only)$/i, '')
+  const direct = expanded
+    .replace(/[₹,\s]/g, '')
+    .replace(/(?:টাকা|रुपये|रुपया|rupees|rupee|rupaye|rupaiya|rs|inr|taka|only)$/i, '')
   if (/^-?\d+(\.\d+)?$/.test(direct)) {
     return Number(direct)
   }
@@ -270,17 +295,6 @@ export function parseBilingualIndianNumber(phrase: string): number | null {
       continue
     }
 
-    const wv = NUMBER_WORDS[tok]
-    if (wv !== undefined) {
-      if (wv === 100 && currentGroup > 0) {
-        currentGroup *= 100
-      } else {
-        currentGroup += wv
-      }
-      matchedAny = true
-      continue
-    }
-
     const mult = MULTIPLIERS[tok]
     if (mult !== undefined) {
       const base = currentGroup === 0 ? 1 : currentGroup
@@ -292,6 +306,25 @@ export function parseBilingualIndianNumber(phrase: string): number | null {
       }
       matchedAny = true
       continue
+    }
+
+    const wv = NUMBER_WORDS[tok]
+    if (wv !== undefined) {
+      if (wv === 100 && currentGroup > 0) {
+        currentGroup *= 100
+      } else {
+        currentGroup += wv
+      }
+      matchedAny = true
+      continue
+    }
+
+    if (NUMBER_CONNECTORS.has(tok)) {
+      continue
+    }
+
+    if (matchedAny) {
+      break
     }
   }
 
@@ -353,6 +386,7 @@ export function phoneticIndicKey(input: string): string {
     .replace(/sh/g, 's')
     .replace(/bh/g, 'b')
     .replace(/ph/g, 'p')
+    .replace(/f/g, 'p')
     .replace(/th/g, 't')
     .replace(/dh/g, 'd')
     .replace(/kh/g, 'k')
@@ -367,8 +401,21 @@ export function phoneticIndicKey(input: string): string {
   return collapsed[0]! + collapsed.slice(1).replace(/[aeiou]/g, '')
 }
 
+const SPOKEN_SINGLE_DIGITS: Record<string, string> = {
+  zero: '0', oh: '0', nil: '0',
+  one: '1', two: '2', three: '3', four: '4', five: '5',
+  six: '6', seven: '7', eight: '8', nine: '9',
+}
+
+export function replaceSpokenSingleDigits(input: string): string {
+  return input.replace(
+    /\b(zero|oh|nil|one|two|three|four|five|six|seven|eight|nine)\b/gi,
+    (m) => SPOKEN_SINGLE_DIGITS[m.toLowerCase()] ?? m,
+  )
+}
+
 export function normalizeVehicleNumber(raw: string): { formatted: string; valid: boolean; error?: string } {
-  const expanded = expandSpokenDigitRepetitions(raw)
+  const expanded = replaceSpokenSingleDigits(expandSpokenDigitRepetitions(raw))
   const clean = expanded.replace(/[^a-zA-Z0-9]/g, '').toUpperCase()
   const match = /^([A-Z]{2})(\d{1,2})([A-Z]{0,3})(\d{4})$/.exec(clean)
   if (!match) {

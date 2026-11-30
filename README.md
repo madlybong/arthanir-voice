@@ -36,7 +36,7 @@ No `.env` file or API keys are needed (see [`.env.example`](.env.example), which
 docker compose up --build
 ```
 
-Open **`http://localhost:3000`** once the container starts. The multi-stage build compiles `dist/` with Bun and serves the static SPA via Nginx (including a pure-TypeScript SHA-256 fallback in `src/engine/audio.ts` when `crypto.subtle` is unavailable on non-localhost HTTP origins).
+Open **`http://localhost:3000`** once the container starts. The multi-stage build compiles `dist/` with Bun and serves the static SPA via Nginx (including a pure-TypeScript SHA-256 fallback in `src/engine/audio.ts` when `crypto.subtle` is unavailable on non-localhost HTTP origins). Every push to `main` is verified on Ubuntu via [`.github/workflows/docker-smoke.yml`](.github/workflows/docker-smoke.yml) with zero `.env` files.
 
 ### Option B — Local Bun Development
 
@@ -47,11 +47,11 @@ bun install
 # Start development server at http://localhost:5173
 bun run dev
 
-# Run full verification gate (strict TypeScript + 11 bun:test cases + Vite production build)
+# Run full verification gate (strict TypeScript + 36 bun:test cases + Vite production build)
 bun run check
 ```
 
-> **Judge Testing Without a Microphone:** Alongside live Web Speech + Web Audio capture in Chrome/Edge, the HUD includes **8 one-click Gate Voice Simulator Chips** and a **Custom Utterance Bar** so every scenario (Benglish GRN, Bengali Unicode, missing-slot prompting, `1 vs 2` disambiguation, Modulo-36 guardrail, `Tare > Gross` guardrail, and 90 dB gate noise) can be verified in seconds in a silent environment.
+> **Judge Testing Without a Microphone:** Alongside live Web Speech + Web Audio capture in Chrome/Edge, the HUD includes **8 one-click Gate Voice Simulator Chips** and a **Custom Utterance Bar** supporting Indian English (`en-IN`), Bengali/Benglish (`bn-IN`), Hindi/Devanagari/Hinglish (`hi-IN`), all 36 Indian GST state codes & RTO plates, ad-hoc parties (with GSTIN or `unregistered` B2C), `1 vs 2` disambiguation, Modulo-36 repair, `Tare > Gross` blocking, and 90 dB gate noise.
 
 ## Reproducible Demo Video (`demo/`)
 

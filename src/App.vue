@@ -222,7 +222,7 @@ async function commitCurrentDraft() {
   }
 
   ledgerEntries.value = [entry, ...ledgerEntries.value]
-  void savePersistedLedger(ledgerEntries.value)
+  await savePersistedLedger(ledgerEntries.value)
   lastAudioEvidence.value = null
   playEarcon('success')
   const msg = `${docNumber} committed for ${d.partyName}. SHA-256 voice evidence chained.`
