@@ -1,0 +1,14 @@
+node_modules/
+dist/
+*.tsbuildinfo
+.hackathon-context/
+demo/work/
+demo/renders/
+demo/deliverables/
+demo/captures/*.fscene/
+*.mp4
+.DS_Store
+Thumbs.db
+*.log
+.env
+.env.*

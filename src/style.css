@@ -1,0 +1,153 @@
+@import "tailwindcss";
+
+:root {
+  --accent: #f59e0b;
+  --surface-0: #0c0a09;
+  --surface-1: #161412;
+  --surface-2: #1f1c19;
+  color-scheme: dark;
+}
+
+body {
+  font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Noto Sans Bengali", sans-serif;
+  background-color: var(--surface-0);
+  color: #f5f5f4;
+}
+
+.font-mono-tabular {
+  font-family: ui-monospace, "JetBrains Mono", "Cascadia Mono", Consolas, monospace;
+  font-variant-numeric: tabular-nums;
+}
+
+/* Native Modal Dialog Scroll Containment & Backdrop */
+dialog:modal {
+  overscroll-behavior: contain;
+}
+
+dialog::backdrop {
+  overflow: hidden;
+  overscroll-behavior: contain;
+  background-color: rgb(0 0 0 / 0.72);
+  backdrop-filter: blur(3px);
+}
+
+/* Print Stylesheet for Statutory Tax Invoice & Weighbridge Gate Pass */
+@media print {
+  body * {
+    visibility: hidden;
+  }
+  .gate-pass-dialog[open],
+  .gate-pass-dialog[open] * {
+    visibility: visible;
+  }
+  .gate-pass-dialog[open] {
+    position: fixed;
+    inset: 0;
+    width: 100%;
+    max-width: 100%;
+    border: none;
+    box-shadow: none;
+    background: #ffffff !important;
+    color: #111827 !important;
+  }
+  .no-print {
+    display: none !important;
+  }
+  .print-dark-text {
+    color: #111827 !important;
+  }
+}
+
+/* Accessible Tablist Indicator (WCAG 1.4.1 & Forced-Colors Safe via border-block-end) */
+[role="tab"] {
+  position: relative;
+}
+
+[role="tab"][aria-selected="true"] {
+  color: var(--accent);
+}
+
+[role="tab"][aria-selected="true"]::after {
+  content: "";
+  position: absolute;
+  inset: auto 0 0;
+  border-block-end: 3px solid var(--accent);
+}
+
+/* Responsive Statutory Ledger Table (@container adaptive stacked cards on narrow viewports) */
+.ledger-table-wrapper {
+  overflow: auto;
+  max-inline-size: 100%;
+  max-block-size: min(460px, 72vh);
+  container-type: inline-size;
+}
+
+.ledger-table {
+  width: 100%;
+  border-collapse: separate;
+  border-spacing: 0;
+  --label-2: "Party & GSTIN";
+  --label-3: "Material & Qty";
+  --label-4: "Vehicle RTO";
+  --label-5: "GST Split";
+  --label-6: "Grand Total";
+  --label-7: "Voice Evidence & SHA-256";
+}
+
+.ledger-table thead {
+  position: sticky;
+  inset-block-start: 0;
+  z-index: 2;
+}
+
+.ledger-table tbody th[scope="row"] {
+  position: sticky;
+  inset-inline-start: 0;
+  z-index: 1;
+  background-color: #161412;
+}
+
+@container (width < 760px) {
+  .ledger-table,
+  .ledger-table thead,
+  .ledger-table tbody,
+  .ledger-table tr,
+  .ledger-table th,
+  .ledger-table td {
+    display: block;
+  }
+
+  .ledger-table thead {
+    display: none;
+  }
+
+  .ledger-table tbody tr {
+    margin-block-end: 0.875rem;
+    border: 1px solid #292524;
+    border-radius: 0.5rem;
+    overflow: hidden;
+  }
+
+  .ledger-table tbody th[scope="row"] {
+    position: sticky;
+    inset-block-start: 0;
+    background-color: #1f1c19;
+    border-block-end: 1px solid #292524;
+  }
+
+  .ledger-table td::before {
+    font-size: 0.7rem;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    color: #a8a29e;
+    display: block;
+    margin-block-end: 0.15rem;
+  }
+
+  .ledger-table td:nth-child(2)::before { content: var(--label-2); }
+  .ledger-table td:nth-child(3)::before { content: var(--label-3); }
+  .ledger-table td:nth-child(4)::before { content: var(--label-4); }
+  .ledger-table td:nth-child(5)::before { content: var(--label-5); }
+  .ledger-table td:nth-child(6)::before { content: var(--label-6); }
+  .ledger-table td:nth-child(7)::before { content: var(--label-7); }
+}

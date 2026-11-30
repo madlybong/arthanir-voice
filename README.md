@@ -1,0 +1,50 @@
+# Arthanir Voice — Voice-First GST & Weighbridge Gate Studio
+
+> **Theme:** Livelihoods & Small Business (`Scaler × Wispr Flow — Build for Bharat`)  
+> **Zero Secret Keys:** Runs 100% in the browser out of the box (`bun install && bun run dev`) — no API keys, `.env` files, or backend servers required.
+
+## The Problem
+Across Indian manufacturing units, construction sites, and wholesale godowns, storekeepers and weighbridge operators must record incoming **Goods Receipt Notes (GRNs)** and **GST Dispatch Invoices** with 15-character GSTINs, HSN codes, vehicle RTO numbers, and Indian-unit quantities (`lakh`, `crore`, `tonne`, `bags`) while standing at noisy, dusty gates with occupied hands. Because rigid English-only ERP forms are impossible to type at physical handover, staff scribble *kaccha* paper slips and re-type them at night — causing truck detention delays, e-Way Bill errors, inventory drift, and MSME 45-day payment compliance issues.
+
+## Core End-to-End Voice Flow
+**Arthanir Voice** implements a deterministic **4-State Finite State Machine** (`Idle -> Listening -> Slot Prompting -> Review & Confirm`):
+
+1. **Speak Naturally (`en-IN`, `bn-IN` বাংলা / Benglish, `hi-IN` Hinglish):**
+   - Press `Space` or tap **Push-to-Talk** (`80 Hz` high-pass mic filter suppresses low-frequency diesel rumble).
+   - **Intra-State GST Invoice:** *"Create GST invoice for Riya Traders Kolkata, 50 bags OPC cement at 390 rupees, truck WB 23 D 4412"* (`₹19,500 + 14% CGST + 14% SGST = ₹24,960.00`).
+   - **Inter-State Benglish Weighbridge GRN:** *"Tata Steel theke 24.5 tonne TMT bar esheche, gross 32.7 tonne, tare 8.2 tonne, rate 52 thousand, truck JH 05 AN 9081"* (`Net 24.5 MT, 18% Inter-State IGST = ₹15,03,320.00`).
+2. **Bilingual Statutory Normalizer & Cross-Script Phonetic Matching:**
+   - Converts spoken Indian multipliers (`lakh`, `crore`, `পঁচিশ লক্ষ`, `বাহান্ন হাজার`, `"double two"`) into paise-exact numbers.
+   - Maps cross-script and accented pronunciations (`টাটা স্টিল`, `टाटा स्टील`, `"Tata Stil"`, `রিয়া ট্রেডার্স`, `"Riya Tredars"`) to canonical master records via an Indic consonant skeleton.
+   - Verifies 15-character GSTINs using the official **GSTN Modulo-36 check-digit** algorithm and auto-selects **CGST+SGST** (intra-state WB-19) vs **IGST** (inter-state JH-20 / OD-21).
+3. **Multi-Turn Slot Prompting & Guardrails (When Things Go Wrong):**
+   - **Missing Slot:** Asks *only* for the missing field (*"Got 120 bags OPC 53 Cement for Shree Balaji Infra. What is the truck number?"*).
+   - **Close-Match Ambiguity:** Saying *"Riya"* prompts numbered voice disambiguation (*"Say 1 for Riya Traders Kolkata, or 2 for Riya Enterprise Durgapur"*).
+   - **Gate Noise:** Low-confidence / noisy audio never guesses and never wipes already-filled green slots.
+   - **Statutory Guardrails:** Blocks invalid Modulo-36 GSTIN check digits and `Tare >= Gross` weighbridge errors in red with targeted spoken repair prompts.
+4. **Spoken Approval, Cryptographic Voice Audit Trail & Printable Gate Pass:**
+   - Say **"Approve"** / **"Thik ache"** (or press `Enter`) to post, or say *"Change quantity to 60 bags"* to edit in-place.
+   - Every committed entry persists locally in **IndexedDB**, chains a **playable voice clip** and its **Web Crypto SHA-256 hash**, and generates a 1-click **Printable GST Tax Invoice / Weighbridge Gate Pass**.
+
+## Quickstart (Zero Secret Keys)
+
+```bash
+# Install dependencies with Bun
+bun install
+
+# Start development server at http://localhost:5173
+bun run dev
+
+# Run full verification gate (strict TypeScript + bun:test suite + Vite production build)
+bun run check
+```
+
+> **Judge Testing Without a Microphone:** Alongside live Web Speech + Web Audio capture in Chrome/Edge, the HUD includes **8 one-click Gate Voice Simulator Chips** and a **Custom Utterance Bar** so every scenario (Benglish GRN, Bengali Unicode, missing-slot prompting, `1 vs 2` disambiguation, Modulo-36 guardrail, `Tare > Gross` guardrail, and 90 dB gate noise) can be verified in seconds in a silent environment.
+
+## Documentation
+- [AI Context & Codebase Map](docs/AI_CONTEXT.md)
+- [System Architecture & 4-State FSM](docs/ARCHITECTURE.md)
+- [Round 1 Design Specifications (`docs/round-1/`)](docs/round-1/)
+
+## Author & License
+Built by **Anuvab Chakraborty** (`@madlybong`). Released under the [MIT License](LICENSE).
