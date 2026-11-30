@@ -1,0 +1,17 @@
+[
+  { "type": "waitForSelector", "selector": "button:has-text('bn-IN')", "state": "visible" },
+  { "type": "wait", "ms": 400 },
+  { "type": "click", "selector": "button:has-text('bn-IN')", "zoom": true, "pauseAfter": 500 },
+  { "type": "click", "selector": "button:has-text('Tata Steel • 32.7t Gross')", "zoom": true, "pauseAfter": 600 },
+  { "type": "scroll", "y": 140, "smooth": true, "pauseAfter": 550 },
+  { "type": "scroll", "y": 280, "smooth": true, "pauseAfter": 550 },
+  { "type": "scroll", "y": 380, "smooth": true, "pauseAfter": 550 },
+  { "type": "click", "selector": "button:has-text('বাংলা') >> nth=1", "zoom": true, "pauseAfter": 650 },
+  { "type": "scroll", "y": 310, "smooth": true, "pauseAfter": 500 },
+  { "type": "click", "selector": "button:has-text('English') >> nth=1", "zoom": false, "pauseAfter": 500 },
+  { "type": "scroll", "y": 240, "smooth": true, "pauseAfter": 450 },
+  { "type": "click", "selector": "button:has-text('Approve & Commit')", "zoom": true, "pauseAfter": 600 },
+  { "type": "scroll", "y": 440, "smooth": true, "pauseAfter": 500 },
+  { "type": "scroll", "y": 560, "smooth": true, "pauseAfter": 550 },
+  { "type": "scroll", "y": 500, "smooth": true, "pauseAfter": 450 }
+]

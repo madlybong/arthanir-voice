@@ -41,6 +41,18 @@ bun run check
 
 > **Judge Testing Without a Microphone:** Alongside live Web Speech + Web Audio capture in Chrome/Edge, the HUD includes **8 one-click Gate Voice Simulator Chips** and a **Custom Utterance Bar** so every scenario (Benglish GRN, Bengali Unicode, missing-slot prompting, `1 vs 2` disambiguation, Modulo-36 guardrail, `Tare > Gross` guardrail, and 90 dB gate noise) can be verified in seconds in a silent environment.
 
+## Reproducible Demo Video (`demo/`)
+
+A standalone [`@astrake/recorder`](https://github.com/astrake-india/astrake-recorder) studio pipeline lives under [`demo/`](demo/) so root `bun install` stays fast and dependency-light:
+
+```bash
+cd demo
+bun install
+bun run render
+```
+
+This starts a local preview of `dist/`, captures all live UI flows headlessly via Playwright, synthesizes local zero-key Kokoro-82M voiceover + procedural SFX/ambient audio, renders `1920x1080 @ 30fps` H.264 MP4 output, and runs the 10-check automated QA suite.
+
 ## Documentation
 - [AI Context & Codebase Map](docs/AI_CONTEXT.md)
 - [System Architecture & 4-State FSM](docs/ARCHITECTURE.md)

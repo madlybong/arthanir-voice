@@ -1,0 +1,17 @@
+{
+  "name": "arthanir-voice-demo",
+  "private": true,
+  "type": "module",
+  "packageManager": "bun@1.3.14",
+  "scripts": {
+    "doctor": "bunx astrake-recorder doctor",
+    "models:verify": "bunx astrake-recorder models verify",
+    "preview": "bun run build-demo.ts preview",
+    "draft": "bun run build-demo.ts draft",
+    "render": "bun run build-demo.ts render",
+    "qa": "bunx astrake-recorder qa ."
+  },
+  "dependencies": {
+    "@astrake/recorder": "^0.2.0"
+  }
+}

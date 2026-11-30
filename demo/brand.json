@@ -1,0 +1,22 @@
+{
+  "name": "arthanir-carbon",
+  "background": "#0c0a09",
+  "surface": "#161412",
+  "surfaceAlt": "#1c1917",
+  "border": "rgba(245, 158, 11, 0.24)",
+  "text": "#f5f5f4",
+  "muted": "#a8a29e",
+  "accent": "#f59e0b",
+  "accentSecondary": "#34d399",
+  "good": "#10b981",
+  "warn": "#f59e0b",
+  "danger": "#f43f5e",
+  "fontFamily": "Inter, ui-sans-serif, system-ui, sans-serif",
+  "monoFontFamily": "JetBrains Mono, ui-monospace, SFMono-Regular, Menlo, monospace",
+  "logoText": "ARTHANIR VOICE",
+  "bezelKind": "browser-chrome",
+  "captionPosition": "bottom",
+  "captionStyle": "pill",
+  "paddingPx": 36,
+  "borderRadiusPx": 16
+}
