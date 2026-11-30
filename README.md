@@ -1,7 +1,7 @@
 # Arthanir Voice — Voice-First GST & Weighbridge Gate Studio
 
 > **Theme:** Livelihoods & Small Business (`Scaler × Wispr Flow — Build for Bharat`)  
-> **Zero Secret Keys:** Runs 100% in the browser out of the box (`bun install && bun run dev`) — no API keys, `.env` files, or backend servers required.
+> **Zero Secret Keys:** Starts with a single command (`docker compose up` on port `3000` or `bun install && bun run dev` on port `5173`) — **no `.env` file, API keys, or backend servers required**.
 
 ## The Problem
 Across Indian manufacturing units, construction sites, and wholesale godowns, storekeepers and weighbridge operators must record incoming **Goods Receipt Notes (GRNs)** and **GST Dispatch Invoices** with 15-character GSTINs, HSN codes, vehicle RTO numbers, and Indian-unit quantities (`lakh`, `crore`, `tonne`, `bags`) while standing at noisy, dusty gates with occupied hands. Because rigid English-only ERP forms are impossible to type at physical handover, staff scribble *kaccha* paper slips and re-type them at night — causing truck detention delays, e-Way Bill errors, inventory drift, and MSME 45-day payment compliance issues.
@@ -28,6 +28,18 @@ Across Indian manufacturing units, construction sites, and wholesale godowns, st
 
 ## Quickstart (Zero Secret Keys)
 
+### Option A — Single-Command Docker Compose (Recommended for Evaluation)
+
+No `.env` file or API keys are needed (see [`.env.example`](.env.example), which only documents an optional `PORT` override defaulting to `3000`):
+
+```bash
+docker compose up --build
+```
+
+Open **`http://localhost:3000`** once the container starts. The multi-stage build compiles `dist/` with Bun and serves the static SPA via Nginx (including a pure-TypeScript SHA-256 fallback in `src/engine/audio.ts` when `crypto.subtle` is unavailable on non-localhost HTTP origins).
+
+### Option B — Local Bun Development
+
 ```bash
 # Install dependencies with Bun
 bun install
@@ -35,7 +47,7 @@ bun install
 # Start development server at http://localhost:5173
 bun run dev
 
-# Run full verification gate (strict TypeScript + bun:test suite + Vite production build)
+# Run full verification gate (strict TypeScript + 11 bun:test cases + Vite production build)
 bun run check
 ```
 

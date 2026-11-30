@@ -1,0 +1,14 @@
+node_modules
+dist
+.git
+.gitignore
+.hackathon-context
+demo
+docs
+tests
+*.mp4
+*.log
+*.tsbuildinfo
+.env
+.env.*
+!.env.example

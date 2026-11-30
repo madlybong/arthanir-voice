@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'bun:test'
 import { SEEDED_PARTIES } from '../src/data/masterData'
+import { sha256HexFromBytes, sha256PureFallback } from '../src/engine/audio'
 import {
   buildValidGstin,
   parseBilingualIndianNumber,
@@ -134,5 +135,21 @@ describe('Arthanir Voice — Bilingual Normalizer & Modulo-36 Statutory Engine',
     const approveTurn = processVoiceTurn(editTurn.nextState, editTurn.draft, 'Thik ache')
     expect(approveTurn.shouldCommit).toBe(true)
     expect(approveTurn.nextState).toBe('IDLE')
+  })
+
+  it('computes identical SHA-256 digests via pure-TS fallback when crypto.subtle is unavailable', async () => {
+    expect(sha256PureFallback(new Uint8Array(0))).toBe(
+      'e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855',
+    )
+    expect(sha256PureFallback(new TextEncoder().encode('abc'))).toBe(
+      'ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad',
+    )
+
+    const sampleBuf = new Uint8Array(256)
+    for (let i = 0; i < sampleBuf.length; i++) {
+      sampleBuf[i] = (i * 37 + 13) & 0xff
+    }
+    const viaWebCrypto = await sha256HexFromBytes(sampleBuf.buffer)
+    expect(sha256PureFallback(sampleBuf)).toBe(viaWebCrypto)
   })
 })
