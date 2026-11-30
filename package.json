@@ -2,6 +2,26 @@
   "name": "arthanir-voice",
   "version": "1.0.0",
   "private": false,
+  "homepage": "https://arthanir.anuvab.in",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/madlybong/arthanir-voice.git"
+  },
+  "bugs": {
+    "url": "https://github.com/madlybong/arthanir-voice/issues"
+  },
+  "keywords": [
+    "voice-first",
+    "gst",
+    "weighbridge",
+    "india",
+    "bengali",
+    "hindi",
+    "vue3",
+    "bun",
+    "docker",
+    "offline-first"
+  ],
   "author": "Anuvab Chakraborty <madlybong@gmail.com> (https://github.com/madlybong)",
   "description": "Voice-first bilingual (Indian English, Bengali, Hinglish) GST Dispatch Invoice & Weighbridge GRN Gate Studio for Indian industrial gates, construction sites, and wholesale godowns.",
   "type": "module",

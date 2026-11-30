@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'bun:test'
 import { SEEDED_PARTIES } from '../src/data/masterData'
+import { pickPreferredIndianVoice } from '../src/engine/audio'
 import { sha256HexFromBytes, sha256PureFallback } from '../src/engine/audio'
 import {
   buildValidGstin,
@@ -151,5 +152,18 @@ describe('Arthanir Voice — Bilingual Normalizer & Modulo-36 Statutory Engine',
     }
     const viaWebCrypto = await sha256HexFromBytes(sampleBuf.buffer)
     expect(sha256PureFallback(sampleBuf)).toBe(viaWebCrypto)
+  })
+
+  it('strictly prioritizes Indian voices over US/UK voices in pickPreferredIndianVoice', () => {
+    const mockVoices = [
+      { name: 'Microsoft David - English (United States)', lang: 'en-US' },
+      { name: 'Google UK English Male', lang: 'en-GB' },
+      { name: 'Microsoft Heera - English (India)', lang: 'en-IN' },
+      { name: 'Microsoft Madhur - Hindi (India)', lang: 'hi-IN' },
+    ] as unknown as SpeechSynthesisVoice[]
+
+    expect(pickPreferredIndianVoice(mockVoices, 'en-IN')?.name).toContain('Heera')
+    expect(pickPreferredIndianVoice(mockVoices, 'hi-IN')?.name).toContain('Madhur')
+    expect(pickPreferredIndianVoice(mockVoices, 'bn-IN')?.lang).toMatch(/-IN$/i)
   })
 })

@@ -12,15 +12,22 @@ Instead of scribbling *kaccha* paper slips at noisy, dusty truck gates and re-ty
 
 ```text
 arthanir-voice/
+├── .github/
+│   └── workflows/
+│       └── docker-smoke.yml         # Ubuntu Docker Compose CI smoke check (port 3388, zero .env)
 ├── AGENTS.md                        # Engineering invariants & AI agent guidelines
 ├── GEMINI.md                        # Workspace configuration & context discovery
 ├── LICENSE                          # MIT License (Anuvab Chakraborty)
-├── README.md                        # Public quickstart, architecture & testing guide
-├── index.html                       # App entry HTML
+├── README.md                        # Public quickstart, judge verification guide & architecture
+├── Dockerfile                       # Multi-stage oven/bun:1-alpine -> nginx:1.27-alpine image
+├── docker-compose.yml               # Single-command zero-key deployment on literal port 3388:3388
+├── nginx.conf                       # Static SPA routing + /healthz endpoint on port 3388
+├── .dockerignore                    # Lean Docker build context exclusions
+├── .env.example                     # Zero-secret-key placeholder documentation
+├── index.html                       # App entry HTML + inline SVG AV favicon
 ├── package.json                     # Zero-key Bun scripts (dev, build, preview, test, typecheck, check)
 ├── bun.lock                         # Bun lockfile for fast deterministic installs
 ├── tsconfig.json                    # Strict TypeScript configuration
-├── vercel.json                      # Zero-config static deployment config
 ├── vite.config.ts                   # Vite 6 + Vue 3.5 + Tailwind CSS v4 config
 ├── docs/
 │   ├── AI_CONTEXT.md                # This file — codebase & domain reference
@@ -38,12 +45,14 @@ arthanir-voice/
 │   ├── data/
 │   │   └── masterData.ts            # Seller profile (WB-19), 5 Modulo-36 parties, 4 HSN items, 8 voice chips
 │   └── engine/
-│       ├── normalizer.ts            # Modulo-36 GSTIN, RTO vehicle, lakh/crore & cross-script phonetic key
+│       ├── normalizer.ts            # Modulo-36 GSTIN, 36 Indian GST states/RTOs, Indic numbers & phonetic key
 │       ├── orchestrator.ts          # 4-state FSM, paise-exact CGST+SGST/IGST math & slot prompting
-│       ├── audio.ts                 # 80Hz HPF Web Audio waveform, earcons, Web Speech STT/TTS & SHA-256
+│       ├── audio.ts                 # 80Hz HPF Web Audio waveform, Indian TTS scoring, Web Speech & SHA-256 fallback
 │       └── storage.ts               # IndexedDB + localStorage persistence for ledger & audio clips
-└── tests/
-    └── voiceEngine.spec.ts          # Bun test suite (bun:test) covering statutory math, Indic phonetics & FSM guardrails
+├── tests/
+│   ├── voiceEngine.spec.ts          # Core normalizer, FSM, SHA-256 fallback & Indian voice priority tests
+│   └── swarmJudge.spec.ts           # 5-persona multilingual, ad-hoc B2C & adversarial guardrail stress suite
+└── demo/                            # Standalone @astrake/recorder + msedge-tts studio demo video pipeline
 ```
 
 ---

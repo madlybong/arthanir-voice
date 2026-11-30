@@ -102,11 +102,10 @@
 
       stage.onTick(function (t, p) {
         const enter = stage.easings.easeOutCubic(Math.min(1, t / 0.6));
-        const breathe = Math.sin(t * 2.1) * 5;
         if (card) {
           card.style.opacity = String(0.25 + 0.75 * enter);
           card.style.transform =
-            "translate3d(0," + ((1 - enter) * 24 + breathe).toFixed(2) + "px,0) scale(" + (0.97 + 0.03 * enter + 0.008 * Math.sin(t * 1.6)).toFixed(4) + ")";
+            "translate3d(0," + ((1 - enter) * 24).toFixed(2) + "px,0) scale(" + (0.97 + 0.03 * enter).toFixed(4) + ")";
         }
         if (grid) {
           grid.style.transform =
@@ -123,12 +122,14 @@
         for (let i = 0; i < feats.length; i++) {
           const el = feats[i];
           if (!el) continue;
-          const y = Math.sin(t * 2.5 - i * 0.7) * 5;
-          el.style.transform = "translate3d(0," + y.toFixed(2) + "px,0)";
+          const featEnter = stage.easings.easeOutCubic(Math.max(0, Math.min(1, (t - i * 0.07) / 0.5)));
+          const activePhase = 0.5 + 0.5 * Math.sin(t * 2.2 - i * 1.1);
+          el.style.opacity = String(0.2 + 0.8 * featEnter);
+          el.style.transform = "translate3d(0," + ((1 - featEnter) * 14).toFixed(2) + "px,0)";
+          el.style.borderColor = "rgba(245, 158, 11, " + (0.24 + 0.34 * activePhase).toFixed(2) + ")";
         }
         if (repo) {
-          const pulse = 1 + 0.025 * Math.sin(t * 3.0);
-          repo.style.transform = "scale(" + pulse.toFixed(4) + ")";
+          repo.style.transform = "translate3d(0,0,0) scale(1)";
         }
       }).finalize();
     })();

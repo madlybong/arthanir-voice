@@ -12,6 +12,7 @@
     "qa": "bunx astrake-recorder qa ."
   },
   "dependencies": {
-    "@astrake/recorder": "^0.2.0"
+    "@astrake/recorder": "^0.3.0",
+    "msedge-tts": "^2.1.1"
   }
 }

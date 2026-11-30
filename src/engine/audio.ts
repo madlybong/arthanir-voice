@@ -61,6 +61,63 @@ export function playEarcon(kind: 'start' | 'prompt' | 'warning' | 'success'): vo
   }
 }
 
+const INDIAN_VOICE_NAME_RE =
+  /heera|ravi|neerja|prabhat|bashkar|tanishaa|madhur|swara|kalpana|hemant|india|hindi|bengali|bangla/i
+
+let cachedSpeechVoices: SpeechSynthesisVoice[] = []
+let voiceListenerBound = false
+
+function loadCachedVoices(): SpeechSynthesisVoice[] {
+  if (typeof window === 'undefined' || !('speechSynthesis' in window)) return []
+  const current = window.speechSynthesis.getVoices()
+  if (current.length > 0) {
+    cachedSpeechVoices = current
+  }
+  if (!voiceListenerBound && typeof window.speechSynthesis.addEventListener === 'function') {
+    voiceListenerBound = true
+    window.speechSynthesis.addEventListener('voiceschanged', () => {
+      const updated = window.speechSynthesis.getVoices()
+      if (updated.length > 0) {
+        cachedSpeechVoices = updated
+      }
+    })
+  }
+  return cachedSpeechVoices.length > 0 ? cachedSpeechVoices : current
+}
+
+export function pickPreferredIndianVoice(
+  voices: readonly SpeechSynthesisVoice[],
+  lang: 'en-IN' | 'bn-IN' | 'hi-IN',
+): SpeechSynthesisVoice | undefined {
+  if (voices.length === 0) return undefined
+  const target = lang.toLowerCase()
+  const baseLang = target.split('-')[0] ?? 'en'
+  const normLang = (v: SpeechSynthesisVoice) => (v.lang || '').toLowerCase().replace('_', '-')
+  const scoreVoice = (v: SpeechSynthesisVoice): number => {
+    const vl = normLang(v)
+    let score = 0
+    if (vl === target) score += 100
+    else if (vl.startsWith(`${baseLang}-`) && vl.endsWith('-in')) score += 85
+    else if (/[-_]in$/i.test(vl)) score += 70
+    else if (vl === baseLang || vl.startsWith(`${baseLang}-`)) score += 25
+    if (INDIAN_VOICE_NAME_RE.test(v.name || '')) score += 30
+    if (/natural|neural|online/i.test(v.name || '')) score += 10
+    if (vl === 'en-in') score += 5
+    return score
+  }
+
+  let best = voices[0]
+  let bestScore = best ? scoreVoice(best) : -1
+  for (const v of voices) {
+    const s = scoreVoice(v)
+    if (s > bestScore) {
+      best = v
+      bestScore = s
+    }
+  }
+  return best
+}
+
 export function speakReadback(text: string, lang: 'en-IN' | 'bn-IN' | 'hi-IN', muted: boolean): void {
   if (muted || typeof window === 'undefined' || !('speechSynthesis' in window)) return
   try {
@@ -69,11 +126,8 @@ export function speakReadback(text: string, lang: 'en-IN' | 'bn-IN' | 'hi-IN', m
     u.lang = lang
     u.rate = 1.04
     u.pitch = 1.0
-    const voices = window.speechSynthesis.getVoices()
-    const preferred =
-      voices.find((v) => v.lang.toLowerCase() === lang.toLowerCase()) ||
-      voices.find((v) => v.lang.toLowerCase().includes('in')) ||
-      voices[0]
+    const voices = loadCachedVoices()
+    const preferred = pickPreferredIndianVoice(voices, lang)
     if (preferred) {
       u.voice = preferred
     }

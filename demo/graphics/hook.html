@@ -105,12 +105,11 @@
 
       stage.onTick(function (t, p) {
         const enter = stage.easings.easeOutCubic(Math.min(1, t / 0.65));
-        const floatY = Math.sin(t * 2.0) * 6;
-        const scale = 0.96 + 0.04 * enter + 0.01 * Math.sin(t * 1.4);
+        const scale = 0.96 + 0.04 * enter;
         if (card) {
           card.style.opacity = String(0.25 + 0.75 * enter);
           card.style.transform =
-            "translate3d(0," + ((1 - enter) * 28 + floatY).toFixed(2) + "px,0) scale(" + scale.toFixed(4) + ")";
+            "translate3d(0," + ((1 - enter) * 28).toFixed(2) + "px,0) scale(" + scale.toFixed(4) + ")";
         }
         if (grid) {
           grid.style.transform =
@@ -134,9 +133,9 @@
         for (let idx = 0; idx < pills.length; idx++) {
           const el = pills[idx];
           if (!el) continue;
-          const phase = t * 2.4 - idx * 0.9;
-          const lift = Math.sin(phase) * 4;
-          el.style.transform = "translate3d(0," + lift.toFixed(2) + "px,0)";
+          const pillEnter = stage.easings.easeOutCubic(Math.max(0, Math.min(1, (t - idx * 0.08) / 0.55)));
+          el.style.opacity = String(0.2 + 0.8 * pillEnter);
+          el.style.transform = "translate3d(0," + ((1 - pillEnter) * 14).toFixed(2) + "px,0)";
         }
       }).finalize();
     })();

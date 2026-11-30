@@ -1,15 +1,8 @@
 [
   { "type": "waitForSelector", "selector": "button:has-text('Riya Traders • 50 bags')", "state": "visible" },
-  { "type": "wait", "ms": 400 },
-  { "type": "click", "selector": "button:has-text('Riya Traders • 50 bags')", "zoom": true, "pauseAfter": 600 },
-  { "type": "scroll", "y": 140, "smooth": true, "pauseAfter": 550 },
-  { "type": "scroll", "y": 280, "smooth": true, "pauseAfter": 600 },
-  { "type": "click", "selector": "button:has-text('Approve & Commit')", "zoom": true, "pauseAfter": 600 },
-  { "type": "scroll", "y": 440, "smooth": true, "pauseAfter": 500 },
-  { "type": "scroll", "y": 560, "smooth": true, "pauseAfter": 550 },
-  { "type": "click", "selector": "button:has-text('Clip') >> nth=0", "zoom": true, "pauseAfter": 650 },
-  { "type": "click", "selector": "button:has-text('Gate Pass') >> nth=0", "zoom": false, "pauseAfter": 900 },
-  { "type": "click", "selector": "button[aria-label='Close gate pass dialog']", "zoom": false, "pauseAfter": 500 },
-  { "type": "scroll", "y": 420, "smooth": true, "pauseAfter": 450 },
-  { "type": "scroll", "y": 560, "smooth": true, "pauseAfter": 450 }
+  { "id": "trigger-invoice", "type": "click", "selector": "button:has-text('Riya Traders • 50 bags')", "zoom": false, "paceOverride": true, "pauseAfter": 300 },
+  { "id": "approve-invoice", "type": "click", "selector": "button:has-text('Approve & Commit')", "zoom": false, "paceOverride": true, "pauseAfter": 300 },
+  { "id": "play-clip", "type": "click", "selector": "button:has-text('Clip') >> nth=0", "zoom": false, "paceOverride": true, "pauseAfter": 600 },
+  { "id": "open-gate-pass", "type": "click", "selector": "button:has-text('Gate Pass') >> nth=0", "zoom": false, "paceOverride": true, "pauseAfter": 2400 },
+  { "id": "close-gate-pass", "type": "click", "selector": "button[aria-label='Close gate pass dialog']", "zoom": false, "paceOverride": true, "pauseAfter": 300 }
 ]

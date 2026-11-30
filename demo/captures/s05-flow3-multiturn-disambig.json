@@ -1,14 +1,8 @@
 [
   { "type": "waitForSelector", "selector": "button:has-text('Balaji Infra')", "state": "visible" },
-  { "type": "wait", "ms": 400 },
-  { "type": "click", "selector": "button:has-text('Balaji Infra')", "zoom": true, "pauseAfter": 600 },
-  { "type": "scroll", "y": 160, "smooth": true, "pauseAfter": 500 },
-  { "type": "scroll", "y": 0, "smooth": true, "pauseAfter": 450 },
-  { "type": "click", "selector": "button:has-text('WB 73 E 1180')", "zoom": true, "pauseAfter": 600 },
-  { "type": "scroll", "y": 240, "smooth": true, "pauseAfter": 450 },
-  { "type": "click", "selector": "button:has-text('Reset Draft')", "zoom": false, "pauseAfter": 450 },
-  { "type": "scroll", "y": 0, "smooth": true, "pauseAfter": 400 },
-  { "type": "click", "selector": "button:has-text('Disambiguates Kolkata vs Durgapur')", "zoom": true, "pauseAfter": 600 },
-  { "type": "click", "selector": "button:has-text('[2] Riya Enterprise')", "zoom": true, "pauseAfter": 600 },
-  { "type": "scroll", "y": 180, "smooth": true, "pauseAfter": 450 }
+  { "id": "trigger-missing", "type": "click", "selector": "button:has-text('Balaji Infra')", "zoom": false, "paceOverride": true, "pauseAfter": 300 },
+  { "id": "reply-truck", "type": "click", "selector": "button:has-text('WB 73 E 1180')", "zoom": false, "paceOverride": true, "pauseAfter": 450 },
+  { "id": "reset-draft", "type": "click", "selector": "button:has-text('Reset Draft')", "zoom": false, "paceOverride": true, "pauseAfter": 250 },
+  { "id": "trigger-riya", "type": "click", "selector": "button:has-text('Disambiguates Kolkata vs Durgapur')", "zoom": false, "paceOverride": true, "pauseAfter": 300 },
+  { "id": "choose-durgapur", "type": "click", "selector": "button:has-text('[2] Riya Enterprise')", "zoom": false, "paceOverride": true, "pauseAfter": 300 }
 ]

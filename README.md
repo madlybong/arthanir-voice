@@ -1,7 +1,14 @@
 # Arthanir Voice — Voice-First GST & Weighbridge Gate Studio
 
-> **Theme:** Livelihoods & Small Business (`Scaler × Wispr Flow — Build for Bharat`)  
+[![Docker Compose Smoke Check](https://github.com/madlybong/arthanir-voice/actions/workflows/docker-smoke.yml/badge.svg)](https://github.com/madlybong/arthanir-voice/actions/workflows/docker-smoke.yml)
+![License: MIT](https://img.shields.io/badge/License-MIT-amber.svg)
+![Zero Secret Keys](https://img.shields.io/badge/Secret_Keys-Zero_Required-10b981.svg)
+![Tests: 37/37 Passing](https://img.shields.io/badge/Tests-37%2F37_Passing_(206_assertions)-10b981.svg)
+![Docker Port: 3388](https://img.shields.io/badge/Docker_Port-3388-f59e0b.svg)
+
+> **Theme:** `Livelihoods and small business` (`Scaler × Wispr Flow — Build for Bharat`)  
 > **Live Demo:** https://arthanir.anuvab.in  
+> **YouTube Demo (2:51):** https://youtu.be/sMMXonCzRMI  
 > **Zero Secret Keys:** Starts with a single command (`docker compose up` on port `3388` or `bun install && bun run dev` on port `5173`) — **no `.env` file, API keys, or backend servers required**.
 
 ## The Problem
@@ -48,11 +55,28 @@ bun install
 # Start development server at http://localhost:5173
 bun run dev
 
-# Run full verification gate (strict TypeScript + 36 bun:test cases + Vite production build)
+# Run full verification gate (strict TypeScript + 37 bun:test cases + Vite production build)
 bun run check
 ```
 
 > **Judge Testing Without a Microphone:** Alongside live Web Speech + Web Audio capture in Chrome/Edge, the HUD includes **8 one-click Gate Voice Simulator Chips** and a **Custom Utterance Bar** supporting Indian English (`en-IN`), Bengali/Benglish (`bn-IN`), Hindi/Devanagari/Hinglish (`hi-IN`), all 36 Indian GST state codes & RTO plates, ad-hoc parties (with GSTIN or `unregistered` B2C), `1 vs 2` disambiguation, Modulo-36 repair, `Tare > Gross` blocking, and 90 dB gate noise.
+
+## 60-Second Judge Verification Guide (No Mic Required)
+
+1. Open **`https://arthanir.anuvab.in`** (or run `docker compose up --build` and open `http://localhost:3388`).
+2. **Intra-State GST Dispatch Invoice (`en-IN`):** Click **`en-IN • Full Invoice`** -> verifies Riya Traders (`WB-19`), computes `50 bags × ₹390 + 14% CGST + 14% SGST = ₹24,960.00`, waits in `REVIEW_CONFIRM` (**zero auto-submit**) -> click **Approve** -> generates `INV-26-1042` with playable `.wav`/`.webm` voice clip, **SHA-256 digest**, and printable Gate Pass modal.
+3. **Inter-State Benglish Weighbridge GRN (`bn-IN`):** Click **`bn-IN • Weighbridge GRN`** -> auto-switches to **Weighbridge GRN**, parses `"Tata Steel theke 24.5 tonne ... rate 52 thousand"`, calculates **Net 24.5 MT** (`32.7G - 8.2T`) and **18% IGST = ₹15,03,320.00**.
+4. **Multi-Turn Slot Prompt, Disambiguation & Guardrails:** Try **`2 · Slot Prompt`**, **`3 · Ambiguity (1 vs 2)`** (`"Riya"` -> reply `"2"`), **`6 · Bad GSTIN Mod-36`**, **`7 · Tare >= Gross`**, and **`8 · 90 dB Gate Noise`** (verifies green slots stay intact!).
+
+## Engineering & Verification Snapshot
+
+| Capability / Check | Measured Implementation & Status |
+|---|---|
+| **Custom Source + Test LOC** | **`4,430` lines** (`src/`: 3,857 lines across Vue/TS/CSS · `tests/`: 573 lines) |
+| **Automated Test Suite (`bun test`)** | **`37 pass / 0 fail`** (**`206` assertions** across [`tests/voiceEngine.spec.ts`](tests/voiceEngine.spec.ts) & [`tests/swarmJudge.spec.ts`](tests/swarmJudge.spec.ts)) |
+| **Docker Single-Command Boot** | Multi-stage `oven/bun:1-alpine` -> `nginx:1.27-alpine` on port `3388` (`/healthz` = `200 ok`), CI-verified on Ubuntu via [`.github/workflows/docker-smoke.yml`](.github/workflows/docker-smoke.yml) |
+| **Audio Conditioning & Evidence** | `80 Hz` high-pass `BiquadFilterNode`, `pickPreferredIndianVoice` Indian TTS prioritization, Web Crypto SHA-256 + pure-TS FIPS 180-4 fallback (`sha256PureFallback`) for plain-HTTP Docker hosts |
+| **Indian Statutory Coverage** | Official GSTN **Modulo-36** check-digit verifier, **all 36 Indian GST state codes & RTOs**, Indian multipliers (`lakh`/`crore`/`dashomik`/`हज़ार`), cross-script Indic consonant skeleton, and ad-hoc B2C/GSTIN party flow |
 
 ## Reproducible Demo Video (`demo/`)
 
@@ -64,7 +88,7 @@ bun install
 bun run render
 ```
 
-This starts a local preview of `dist/`, captures all live UI flows headlessly via Playwright, synthesizes local zero-key Kokoro-82M voiceover + procedural SFX/ambient audio, renders `1920x1080 @ 30fps` H.264 MP4 output, and runs the 10-check automated QA suite.
+This starts a local preview of `dist/`, captures live UI flows headlessly via Playwright, synthesizes bilingual Indian neural voiceover via [`msedge-tts`](demo/edge-tts.ts) (`en-IN-PrabhatNeural`, `bn-IN-BashkarNeural`, `hi-IN-MadhurNeural`, `en-IN-NeerjaExpressiveNeural`) + procedural SFX/ambient audio, renders `1920x1080 @ 30fps` H.264 MP4 output, and runs the automated QA suite.
 
 ## Documentation
 - [AI Context & Codebase Map](docs/AI_CONTEXT.md)

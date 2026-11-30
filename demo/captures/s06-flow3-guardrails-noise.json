@@ -1,13 +1,6 @@
 [
   { "type": "waitForSelector", "selector": "button:has-text('Kaveri Hardware')", "state": "visible" },
-  { "type": "wait", "ms": 400 },
-  { "type": "click", "selector": "button:has-text('Kaveri Hardware')", "zoom": true, "pauseAfter": 600 },
-  { "type": "scroll", "y": 180, "smooth": true, "pauseAfter": 500 },
-  { "type": "scroll", "y": 280, "smooth": true, "pauseAfter": 500 },
-  { "type": "scroll", "y": 0, "smooth": true, "pauseAfter": 450 },
-  { "type": "click", "selector": "button:has-text('Speak Corrected Ending')", "zoom": true, "pauseAfter": 600 },
-  { "type": "scroll", "y": 160, "smooth": true, "pauseAfter": 450 },
-  { "type": "scroll", "y": 0, "smooth": true, "pauseAfter": 450 },
-  { "type": "click", "selector": "button:has-text('Truck Horn Noise')", "zoom": true, "pauseAfter": 600 },
-  { "type": "scroll", "y": 180, "smooth": true, "pauseAfter": 450 }
+  { "id": "trigger-bad-gstin", "type": "click", "selector": "button:has-text('Kaveri Hardware')", "zoom": false, "paceOverride": true, "pauseAfter": 300 },
+  { "id": "repair-gstin", "type": "click", "selector": "button:has-text('Speak Corrected Ending')", "zoom": false, "paceOverride": true, "pauseAfter": 300 },
+  { "id": "trigger-noise", "type": "click", "selector": "button:has-text('Truck Horn Noise')", "zoom": false, "paceOverride": true, "pauseAfter": 300 }
 ]

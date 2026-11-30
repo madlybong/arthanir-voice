@@ -1,12 +1,6 @@
 [
   { "type": "waitForSelector", "selector": "button:has-text('Seeded GSTIN & HSN Data')", "state": "visible" },
-  { "type": "wait", "ms": 400 },
-  { "type": "click", "selector": "button:has-text('Seeded GSTIN & HSN Data')", "zoom": true, "pauseAfter": 550 },
-  { "type": "scroll", "y": 120, "smooth": true, "pauseAfter": 550 },
-  { "type": "scroll", "y": 260, "smooth": true, "pauseAfter": 550 },
-  { "type": "scroll", "y": 80, "smooth": true, "pauseAfter": 550 },
-  { "type": "scroll", "y": 0, "smooth": true, "pauseAfter": 500 },
-  { "type": "click", "selector": "button:has-text('Hide Master Data')", "zoom": false, "pauseAfter": 550 },
-  { "type": "scroll", "y": 180, "smooth": true, "pauseAfter": 500 },
-  { "type": "scroll", "y": 0, "smooth": true, "pauseAfter": 450 }
+  { "id": "open-catalog", "type": "click", "selector": "button:has-text('Seeded GSTIN & HSN Data')", "zoom": false, "paceOverride": true, "pauseAfter": 300 },
+  { "type": "scroll", "y": 240, "smooth": true, "paceOverride": true, "pauseAfter": 800 },
+  { "id": "close-catalog", "type": "click", "selector": "button:has-text('Hide Master Data')", "zoom": false, "paceOverride": true, "pauseAfter": 300 }
 ]
